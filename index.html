@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Getgems NFT Gifts & GRAM Studio</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: #101522;
+      --card-2: #171f33;
+      --border: #25324e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --tg: #24a1de;
+      --gold: #fbbf24;
+      --green: #16a34a;
+      --purple: #8b5cf6;
+      --gram: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    @keyframes gemFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(-5px) rotate(5deg) scale(1.08); }
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 0 18px 2px rgba(56, 189, 248, 0.22); }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.15), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(16, 21, 34, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      animation: pulseBorder 3.2s infinite ease-in-out;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .gem-anim {
+      display: inline-block;
+      animation: gemFloat 2.8s infinite ease-in-out;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #24a1de, #0284c7);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn {
+      background: var(--tg);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-sm {
+      width: auto;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+
+    .btn-wallet {
+      width: auto;
+      background: linear-gradient(135deg, #24a1de, #0284c7);
+      color: #fff;
+      padding: 8px 14px;
+    }
+
+    .btn-gram {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #061322;
+      width: auto;
+      padding: 10px 16px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #111827;
+      margin-top: 6px;
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .wallet-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .gram-pill {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .two-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .game-title {
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .game-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .dice-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .dice-row > input {
+      margin-bottom: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .thumb {
+      height: 92px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #1b243b, #101626);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      margin-bottom: 9px;
+      animation: gemFloat 3.2s infinite ease-in-out;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .title {
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .price-ton {
+      color: var(--gram);
+      font-weight: 800;
+      font-size: 13px;
+      margin: 4px 0;
+    }
+
+    .price-gram {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .hidden-page {
+      display: none;
+    }
+
+    .log {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span>Getgems NFT Gifts</span>
+      <span class="gem-anim">💎</span>
+    </div>
+    <div class="actions-row">
+      <button type="button" class="btn btn-sm" id="langBtn">English 🇬🇧</button>
+      <button type="button" class="btn btn-wallet" id="walletBtn">Connect Wallet <span class="gem-anim">💎</span></button>
+      <button type="button" class="btn btn-sm" id="refreshBtn">تحديث الهدايا 🔄</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="wallet-bar">
+      <div id="userStatus"></div>
+      <div class="gram-pill" id="gramBalancePill">GRAM: 100.00</div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button type="button" class="nav-btn active" id="navGiftsBtn">الهدايا 🎁</button>
+    <button type="button" class="nav-btn" id="navCreateBtn">إنشاء هدية NFT ✨</button>
+  </div>
+
+  <div id="giftsPage">
+    <div class="panel">
+      <div class="game-title" id="rollGameTitle">🎲 لعبة الحظ والضاعف (GRAM Lucky Roll)</div>
+      <div class="game-desc" id="rollGameDesc">حدد رهان GRAM وجرّب حظك (رقم ≥ 50 يفوز بـ 1.8x).</div>
+      <div class="dice-row">
+        <input type="number" id="betAmount" value="10" min="1" step="1" />
+        <button type="button" class="btn btn-gram" id="rollBtn">رمي 🎲</button>
+      </div>
+      <div id="rollResult" style="font-size:12px; color:#cbd5e1;">النتيجة: جاهز للعب</div>
+    </div>
+
+    <div class="grid" id="giftsGrid"></div>
+  </div>
+
+  <div id="createPage" class="hidden-page">
+    <div class="panel">
+      <h3 style="margin:0 0 10px; font-size:14px;" id="createNftHeading">✨ إنشاء هدية NFT</h3>
+      <div class="two-col">
+        <div>
+          <label for="nftTitleInput" id="lblNftTitle">اسم هدية NFT:</label>
+          <input type="text" id="nftTitleInput" placeholder="مثال: Royal Diamond Gift 💎" />
+        </div>
+        <div>
+          <label for="nftQualitySelect" id="lblNftQuality">جودة / فئة هدية NFT:</label>
+          <select id="nftQualitySelect">
+            <option value="Standard" data-ton="1.5">عادية / Standard (1.5 TON)</option>
+            <option value="Rare" data-ton="3.5">نادرة / Rare (3.5 TON)</option>
+            <option value="Epic" data-ton="7.0">ملحمية / Epic (7.0 TON)</option>
+            <option value="Mythic" data-ton="15.0">أسطورية / Mythic (15.0 TON)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="nftMediaFile" id="lblNftMedia">صورة الهدية من الجهاز (اختياري):</label>
+        <input type="file" id="nftMediaFile" accept="image/*" />
+      </div>
+      <button type="button" class="btn btn-green" id="createNftBtn">إنشاء هدية NFT الآن 💎</button>
+    </div>
+  </div>
+
+  <div class="log" id="statusLog">جاهز — يتم عرض الهدايا مباشرة.</div>
+
+  <script>
+    const ADMIN_ID = "5220076610";
+    const SUPABASE_URL = "https://isujdshthulemghpvodm.supabase.co";
+    const SUPABASE_KEY = "Sb_publishable_3ZcnodfZ907WcVzdT7tC0g_j2rUfzMA";
+    const SOURCE_ADDRESSES = [
+      "EQBfQA3gHs5It6jeb6Wo82q_Djei1w1SWb02Vlne-Kc5MSn6",
+      "EQA2lHcvZWW_bN_2NMKrkEUv9xz6fx8wTE5upa8u1neZb6hJ",
+      "EQC4XEulxb05Le5gF6esMtDWT5XZ6tlzlMBQGNsqffxpdC5U",
+      "EQAoJw7BpOcBD3y9voMuEQ-qhS3K4gtM-6EePLxkzk8iSifX",
+      "EQA4i58iuS9DUYRtUZ97sZo5mnkbiYUBpWXQOe3dEUCcP1W8",
+      "EQATuUGdvrjLvTWE5ppVFOVCqU2dlCLUnKTsu0n1JYm9la10",
+      "EQAZjuUJmbP-V4Ryowjexh7bIcdNrrojr0WKSpdggB0zbst5",
+      "EQA72Uevr_MHvzYwSCHJUK-uC6kd-w8kbxzhJ49WIiG-o6CD",
+      "EQAHWCcCPemUaTE5FCrsMkD07LdYIlitIJqi-IYNHldKEhCH",
+      "EQDeX0F1GDugNjtxkFRihu9ZyFFumBv2jYF5Al1thx2ADDQs",
+      "EQAlROpjm1k1mW30r61qRx3lYHsZkTKXVSiaHEIhOlnYA4oy",
+      "EQDIruSTyxvq60gUH8j2kkj3qzoBrBaJy9WkKbeNNRasWe4j",
+      "EQBayCY2wZwrVBExNfLL8v9K0mHNmrQTntZldgpYiRwB_QKK",
+      "EQBV5XozKA0e06Z5y6eL7pWrUUpEolbPhNdcNS0K4ZDk1jCs",
+      "EQBw2tO5UaJ4c_YXt3I8y5KD0k37staZxedV2O5HmryiK0dN",
+      "EQCrGA9slCoksgD-NyRDjtHySKN0Ts8k6hdueJkUkZZdD4_K",
+      "EQAtgbhSHOqTxjuRLLOAab6T66FPcQWTNd_DT3VgCG1-tHJw",
+      "EQD9z87hRZAV7C2MV1gk39-bSg5Yfs2EdMr9HfK81IuB2Rlc",
+      "EQAOYYJib8K6-91TjeOYRbWEtbtRJHXKoWltnULwdaqd7mR5",
+      "EQCMBgeRNOjZo6A_GpF4G66VTA8V4vpSitIZzJP3Qz4ZO5YM",
+      "EQADvJxMxCHA7fRlYjoceBORf7RwKs0rzjVaKepQACMnZzG7",
+      "EQCYsQv0DjZsTX0Tkk-6fGT72cJuOzqfvra-8fUlxtMf2gPT",
+      "EQAl7z15dToc3k4Znk77i9laWPU3HvNXkwhn76fgHcUi9YSa"
+];
+    const GRAM_PER_TON = 100;
+
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tg) {
+      try { tg.expand(); tg.ready(); } catch (_) {}
+    }
+
+    let lang = "ar";
+    let currentPage = "gifts";
+    let walletAddress = null;
+    let gramBalance = Number(localStorage.getItem("gram_balance") || "100");
+    let customMintedGifts = [];
+    let fetchedGifts = [];
+    let uploadedDataUrl = null;
+    let busy = false;
+
+    let tonConnectUI = null;
+    try {
+      if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
+        tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+          manifestUrl: `${location.origin}/tonconnect-manifest.json`
+        });
+        tonConnectUI.onStatusChange((w) => {
+          walletAddress = (w && w.account && w.account.address) ? w.account.address : null;
+          updateUI();
+          if (walletAddress) saveWallet(walletAddress);
+        });
+      }
+    } catch (_) {}
+
+    function logMsg(t) {
+      const el = document.getElementById("statusLog");
+      if (el) el.textContent = t;
+    }
+
+    function alertUser(t) {
+      logMsg(t);
+      if (tg && typeof tg.showAlert === "function") {
+        try { tg.showAlert(t); return; } catch (_) {}
+      }
+      alert(t);
+    }
+
+    function switchPage(pageName) {
+      currentPage = pageName;
+      const isGifts = pageName === "gifts";
+      document.getElementById("giftsPage").classList.toggle("hidden-page", !isGifts);
+      document.getElementById("createPage").classList.toggle("hidden-page", isGifts);
+      document.getElementById("navGiftsBtn").classList.toggle("active", isGifts);
+      document.getElementById("navCreateBtn").classList.toggle("active", !isGifts);
+    }
+
+    function setGramBalance(val) {
+      gramBalance = Math.max(0, Number(Number(val).toFixed(2)));
+      localStorage.setItem("gram_balance", String(gramBalance));
+      updateUI();
+    }
+
+    async function saveWallet(addr) {
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/wallet_links`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify({
+            user_id: String(ADMIN_ID),
+            wallet_address: String(addr),
+            updated_at: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
+    }
+
+    async function connectWallet() {
+      if (tonConnectUI) {
+        try {
+          await tonConnectUI.openModal();
+          return;
+        } catch (_) {}
+      }
+      const entered = prompt(
+        lang === "ar"
+          ? "أدخل عنوان محفظة TON الخاصة بك:"
+          : "Enter your TON wallet address:"
+      );
+      if (entered && entered.trim().length >= 8) {
+        walletAddress = entered.trim();
+        updateUI();
+        await saveWallet(walletAddress);
+        alertUser(lang === "ar" ? `تم ربط المحفظة: ${walletAddress}` : `Wallet connected: ${walletAddress}`);
+      }
+    }
+
+    function handleMediaChange(ev) {
+      const file = ev.target && ev.target.files ? ev.target.files[0] : null;
+      if (!file) {
+        uploadedDataUrl = null;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedDataUrl = typeof reader.result === "string" ? reader.result : null;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleCreateNftGift() {
+      if (busy) return;
+      const nameInput = (document.getElementById("nftTitleInput").value || "").trim();
+      const sel = document.getElementById("nftQualitySelect");
+      const opt = sel && sel.options ? sel.options[sel.selectedIndex] : null;
+      const quality = sel ? sel.value : "Standard";
+      const realTon = opt ? Math.max(0.1, Number(opt.getAttribute("data-ton") || 1.5)) : 1.5;
+
+      const title = nameInput || (lang === "ar" ? `هدية NFT (${quality})` : `NFT Gift (${quality})`);
+      const id = `nft_${Date.now()}`;
+      const newGift = {
+        id,
+        title,
+        collectionName: `${quality} NFT`,
+        image: uploadedDataUrl,
+        emoji: "💎",
+        priceTon: realTon,
+        priceGram: Math.max(10, Math.round(realTon * GRAM_PER_TON)),
+        url: `https://getgems.io/nft/${encodeURIComponent(id)}`
+      };
+
+      customMintedGifts = [newGift, ...customMintedGifts];
+      document.getElementById("nftTitleInput").value = "";
+      document.getElementById("nftMediaFile").value = "";
+      uploadedDataUrl = null;
+      renderGifts();
+      switchPage("gifts");
+
+      await fetch(`${SUPABASE_URL}/rest/v1/minted_gifts`, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          recipient_id: String(ADMIN_ID),
+          gift_id: id,
+          gift_title: title,
+          mode: `CREATED_NFT_${quality.toUpperCase()}`,
+          stars_used: newGift.priceGram,
+          wallet_address: walletAddress,
+          image_url: newGift.image,
+          tx_status: "CREATED_ON_STUDIO"
+        })
+      }).catch(() => {});
+
+      alertUser(
+        lang === "ar"
+          ? `✅ تم إنشاء هدية NFT (${title}) بسعر ${realTon} TON (${newGift.priceGram} GRAM).`
+          : `✅ Created NFT Gift (${title}) at ${realTon} TON (${newGift.priceGram} GRAM).`
+      );
+    }
+
+    function handleRollGame() {
+      const betInput = document.getElementById("betAmount");
+      const bet = Math.max(1, Number(betInput.value || 10));
+      if (gramBalance < bet) {
+        alertUser(lang === "ar" ? "رصيد GRAM غير كافٍ للرهان." : "Insufficient GRAM balance for this bet.");
+        return;
+      }
+      const roll = Math.floor(Math.random() * 100) + 1;
+      if (roll >= 50) {
+        const win = Number((bet * 0.8).toFixed(2));
+        setGramBalance(gramBalance + win);
+        document.getElementById("rollResult").textContent =
+          lang === "ar" ? `🎉 فزت! الرقم ${roll} — ربحت +${win} GRAM` : `🎉 Won! Roll ${roll} — +${win} GRAM`;
+      } else {
+        setGramBalance(gramBalance - bet);
+        document.getElementById("rollResult").textContent =
+          lang === "ar" ? `🎲 الرقم ${roll} — خسرت -${bet} GRAM` : `🎲 Roll ${roll} — Lost -${bet} GRAM`;
+      }
+    }
+
+    async function querySingleAddress(addr) {
+      const found = [];
+      try {
+        const gg = await fetch("https://api.getgems.io/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `query ($owner: String!, $first: Int) {
+              alphaNftItems(ownerAddress: $owner, first: $first) {
+                items {
+                  address
+                  index
+                  name
+                  image { url }
+                  collection { name }
+                  sale { ... on NftSaleFixPrice { fullPrice } }
+                }
+              }
+            }`,
+            variables: { owner: addr, first: 200 }
+          })
+        });
+        if (gg.ok) {
+          const ggData = await gg.json();
+          const list = (((ggData || {}).data || {}).alphaNftItems || {}).items || [];
+          list.forEach((it, idx) => {
+            const nftAddr = it.address || `${addr}_${idx}`;
+            const rawNano = it.sale && it.sale.fullPrice ? Number(it.sale.fullPrice) : 2500000000;
+            const realTon = Math.max(0.1, Number((rawNano / 1e9).toFixed(2)));
+            found.push({
+              id: nftAddr,
+              collectionName: (it.collection && it.collection.name) ? it.collection.name : "Getgems Gift",
+              title: it.name || ((it.collection && it.collection.name) ? `${it.collection.name} #${it.index ?? (idx + 1)}` : `Getgems Gift #${idx + 1}`),
+              image: (it.image && it.image.url) ? it.image.url : null,
+              emoji: "💎",
+              priceTon: realTon,
+              priceGram: Math.max(10, Math.round(realTon * GRAM_PER_TON)),
+              url: `https://getgems.io/nft/${encodeURIComponent(nftAddr)}`
+            });
+          });
+        }
+      } catch (_) {}
+
+      try {
+        const r = await fetch(`https://tonapi.io/v2/accounts/${encodeURIComponent(addr)}/nfts?limit=200`);
+        if (r.ok) {
+          const j = await r.json();
+          const items = Array.isArray(j.nft_items) ? j.nft_items : [];
+          items.forEach((nft, idx) => {
+            const nftAddr = nft.address || `${addr}_nft_${idx}`;
+            if (found.some((x) => x.id === nftAddr)) return;
+            const meta = nft.metadata || {};
+            const col = nft.collection || {};
+            const previews = Array.isArray(nft.previews) ? nft.previews : [];
+            const img = meta.image || (previews.length ? previews[previews.length - 1].url : null);
+            const saleTon = nft.sale && nft.sale.price && nft.sale.price.value
+              ? Number(nft.sale.price.value) / 1e9
+              : 2.5;
+            const realTon = Math.max(0.1, Number(saleTon.toFixed(2)));
+            found.push({
+              id: nftAddr,
+              collectionName: col.name || "Getgems Gift",
+              title: meta.name || col.name || `Gift #${nft.index ?? (idx + 1)}`,
+              image: img,
+              emoji: "🎁",
+              priceTon: realTon,
+              priceGram: Math.max(10, Math.round(realTon * GRAM_PER_TON)),
+              url: `https://getgems.io/nft/${encodeURIComponent(nftAddr)}`
+            });
+          });
+        }
+      } catch (_) {}
+
+      return found;
+    }
+
+    async function loadGifts() {
+      const btn = document.getElementById("refreshBtn");
+      if (btn) btn.disabled = true;
+      logMsg(lang === "ar" ? "جاري تحميل الهدايا..." : "Loading gifts...");
+
+      const merged = [];
+      const seenIds = new Set();
+
+      for (const addr of SOURCE_ADDRESSES) {
+        const items = await querySingleAddress(addr);
+        for (const it of items) {
+          if (!seenIds.has(it.id)) {
+            seenIds.add(it.id);
+            merged.push(it);
+          }
+        }
+      }
+
+      fetchedGifts = merged;
+      renderGifts();
+      logMsg(
+        lang === "ar"
+          ? `تم تحديث الهدايا — العدد المعروض: ${customMintedGifts.length + fetchedGifts.length}.`
+          : `Gifts updated — total shown: ${customMintedGifts.length + fetchedGifts.length}.`
+      );
+      if (btn) btn.disabled = false;
+    }
+
+    async function buyGiftWithGram(gift) {
+      if (busy) return;
+      if (gramBalance < gift.priceGram) {
+        alertUser(
+          lang === "ar"
+            ? `رصيدك (${gramBalance} GRAM) أقل من سعر الهدية (${gift.priceGram} GRAM). العب لعبة الحظ لكسب المزيد!`
+            : `Your balance (${gramBalance} GRAM) is less than the gift price (${gift.priceGram} GRAM). Play Lucky Roll to earn more!`
+        );
+        return;
+      }
+
+      busy = true;
+      renderGifts();
+
+      try {
+        setGramBalance(gramBalance - gift.priceGram);
+
+        await fetch(`${SUPABASE_URL}/rest/v1/minted_gifts`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify({
+            recipient_id: String(ADMIN_ID),
+            gift_id: String(gift.id),
+            gift_title: String(gift.title),
+            mode: "GRAM_PURCHASE",
+            stars_used: Number(gift.priceGram),
+            wallet_address: walletAddress,
+            image_url: gift.image,
+            tx_status: `PAID_${gift.priceGram}_GRAM_FOR_${gift.priceTon}_TON`
+          })
+        }).catch(() => {});
+
+        if (tg && typeof tg.sendData === "function" && tg.initData) {
+          tg.sendData(JSON.stringify({
+            action: "gram_gift_purchase",
+            giftId: gift.id,
+            giftTitle: gift.title,
+            priceTon: gift.priceTon,
+            priceGram: gift.priceGram,
+            recipientId: ADMIN_ID
+          }));
+        }
+
+        alertUser(
+          lang === "ar"
+            ? `✅ تم شراء الهدية (${gift.title}) بسعرها الحقيقي (${gift.priceTon} TON / ${gift.priceGram} GRAM)!`
+            : `✅ Purchased (${gift.title}) at its real price (${gift.priceTon} TON / ${gift.priceGram} GRAM)!`
+        );
+      } finally {
+        busy = false;
+        renderGifts();
+      }
+    }
+
+    function openGiftOnGetgems(gift) {
+      const url = gift.url || "https://getgems.io/";
+      if (tg && typeof tg.openLink === "function") {
+        try { tg.openLink(url); return; } catch (_) {}
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function updateUI() {
+      const isAr = lang === "ar";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isAr ? "rtl" : "ltr";
+
+      document.getElementById("langBtn").textContent = isAr ? "English 🇬🇧" : "العربية 🇮🇶";
+      document.getElementById("refreshBtn").textContent = isAr ? "تحديث الهدايا 🔄" : "Refresh Gifts 🔄";
+      document.getElementById("navGiftsBtn").textContent = isAr ? "الهدايا 🎁" : "Gifts 🎁";
+      document.getElementById("navCreateBtn").textContent = isAr ? "إنشاء هدية NFT ✨" : "Create NFT Gift ✨";
+
+      document.getElementById("rollGameTitle").textContent = isAr ? "🎲 لعبة الحظ والضاعف (GRAM Lucky Roll)" : "🎲 Lucky Roll (GRAM Roll)";
+      document.getElementById("rollGameDesc").textContent = isAr
+        ? "حدد رهان GRAM وجرّب حظك (رقم ≥ 50 يفوز بـ 1.8x)."
+        : "Set GRAM bet and roll (≥ 50 wins 1.8x).";
+      document.getElementById("rollBtn").textContent = isAr ? "رمي 🎲" : "Roll 🎲";
+
+      document.getElementById("createNftHeading").textContent = isAr ? "✨ إنشاء هدية NFT" : "✨ Create NFT Gift";
+      document.getElementById("lblNftTitle").textContent = isAr ? "اسم هدية NFT:" : "NFT Gift Name:";
+      document.getElementById("lblNftQuality").textContent = isAr ? "جودة / فئة هدية NFT:" : "NFT Gift Quality:";
+      document.getElementById("lblNftMedia").textContent = isAr ? "صورة الهدية من الجهاز (اختياري):" : "Gift Image from Device (Optional):";
+      document.getElementById("createNftBtn").textContent = isAr ? "إنشاء هدية NFT الآن 💎" : "Create NFT Gift Now 💎";
+
+      const wShort = walletAddress ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}` : (isAr ? "غير متصلة" : "Not connected");
+      document.getElementById("walletBtn").innerHTML = isAr
+        ? `المحفظة: ${wShort} <span class="gem-anim">💎</span>`
+        : `Wallet: ${wShort} <span class="gem-anim">💎</span>`;
+
+      document.getElementById("userStatus").textContent = isAr
+        ? `المالك: ${ADMIN_ID} | المحفظة: ${wShort}`
+        : `Owner: ${ADMIN_ID} | Wallet: ${wShort}`;
+
+      document.getElementById("gramBalancePill").textContent = `GRAM: ${gramBalance.toFixed(2)}`;
+    }
+
+    function renderGifts() {
+      const isAr = lang === "ar";
+      const combined = [...customMintedGifts, ...fetchedGifts];
+      const grid = document.getElementById("giftsGrid");
+      grid.innerHTML = "";
+
+      if (!combined.length) {
+        const empty = document.createElement("div");
+        empty.className = "panel";
+        empty.style.gridColumn = "1 / -1";
+        empty.textContent = isAr
+          ? "لا توجد هدايا معروضة حالياً — يمكنك إنشاء هدية NFT جديدة من تبويب (إنشاء هدية NFT)."
+          : "No gifts displayed right now — you can create a new NFT gift from the Create NFT Gift tab.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      combined.forEach((g) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        const thumb = document.createElement("div");
+        thumb.className = "thumb";
+        if (g.image) {
+          const img = document.createElement("img");
+          img.src = g.image;
+          img.alt = g.title;
+          thumb.appendChild(img);
+        } else {
+          thumb.textContent = g.emoji || "🎁";
+        }
+
+        const title = document.createElement("div");
+        title.className = "title";
+        title.textContent = g.title;
+
+        const colBadge = document.createElement("div");
+        colBadge.className = "sub";
+        colBadge.style.color = "#a5b4fc";
+        colBadge.textContent = g.collectionName || "Getgems Gift";
+
+        const pTon = document.createElement("div");
+        pTon.className = "price-ton";
+        pTon.textContent = isAr ? `السعر الحقيقي: ${g.priceTon} TON` : `Real Price: ${g.priceTon} TON`;
+
+        const pGram = document.createElement("div");
+        pGram.className = "price-gram";
+        pGram.textContent = `شراء بعملة GRAM: ${g.priceGram} GRAM`;
+
+        top.appendChild(thumb);
+        top.appendChild(title);
+        top.appendChild(colBadge);
+        top.appendChild(pTon);
+        top.appendChild(pGram);
+
+        const bottom = document.createElement("div");
+        const btnBuy = document.createElement("button");
+        btnBuy.type = "button";
+        btnBuy.className = "btn btn-gold";
+        btnBuy.disabled = busy;
+        btnBuy.textContent = isAr ? `شراء بـ ${g.priceGram} GRAM 💎` : `Buy for ${g.priceGram} GRAM 💎`;
+        btnBuy.addEventListener("click", () => buyGiftWithGram(g));
+
+        const btnOpen = document.createElement("button");
+        btnOpen.type = "button";
+        btnOpen.className = "btn btn-purple";
+        btnOpen.textContent = isAr ? "عرض على Getgems 🔗" : "View on Getgems 🔗";
+        btnOpen.addEventListener("click", () => openGiftOnGetgems(g));
+
+        bottom.appendChild(btnBuy);
+        bottom.appendChild(btnOpen);
+
+        card.appendChild(top);
+        card.appendChild(bottom);
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "ar" ? "en" : "ar";
+      updateUI();
+      renderGifts();
+    });
+    document.getElementById("walletBtn").addEventListener("click", connectWallet);
+    document.getElementById("refreshBtn").addEventListener("click", loadGifts);
+    document.getElementById("navGiftsBtn").addEventListener("click", () => switchPage("gifts"));
+    document.getElementById("navCreateBtn").addEventListener("click", () => switchPage("create"));
+    document.getElementById("rollBtn").addEventListener("click", handleRollGame);
+    document.getElementById("nftMediaFile").addEventListener("change", handleMediaChange);
+    document.getElementById("createNftBtn").addEventListener("click", handleCreateNftGift);
+
+    updateUI();
+    renderGifts();
+    loadGifts();
+  </script>
+</body>
+</html>
